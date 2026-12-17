@@ -1,4 +1,4 @@
- 
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -21,6 +21,9 @@ button {
   border: none;
   border-radius: 10px;
   font-size: 18px;
+}
+button:disabled {
+  opacity: 0.6;
 }
 #reader {
   width: 100%;
@@ -54,19 +57,42 @@ async function startScanner() {
 
   btn.disabled = true;
   detected = false;
+  result.style.color = 'black';
   result.textContent = 'カメラを起動しています...';
 
   try {
     scanner = new Html5Qrcode('reader', {
       formatsToSupport: [
         Html5QrcodeSupportedFormats.EAN_13,
-        Html5QrcodeSupportedFormats.EAN_8
-      ]
+        Html5QrcodeSupportedFormats.EAN_8,
+        Html5QrcodeSupportedFormats.UPC_A,
+        Html5QrcodeSupportedFormats.UPC_E
+      ],
+      experimentalFeatures: {
+        useBarCodeDetectorIfSupported: false
+      },
+      verbose: false
     });
 
     await scanner.start(
-      { facingMode: 'environment' },
-      { fps: 10 },
+      {
+        facingMode: 'environment'
+      },
+      {
+        fps: 15,
+        qrbox: function(width, height) {
+          return {
+            width: Math.floor(width * 0.9),
+            height: Math.floor(height * 0.45)
+          };
+        },
+        videoConstraints: {
+          facingMode: 'environment',
+          width: { ideal: 1280 },
+          height: { ideal: 720 }
+        },
+        disableFlip: true
+      },
       async function(code) {
         if (detected) return;
         detected = true;
@@ -88,7 +114,7 @@ async function startScanner() {
     );
 
     if (!detected) {
-      result.textContent = 'バーコードを映してください';
+      result.textContent = '横長の枠にバーコードを合わせてください';
     }
 
   } catch (err) {
