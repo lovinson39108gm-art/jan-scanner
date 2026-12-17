@@ -109,6 +109,9 @@ async function startScanner() {
 
         btn.disabled = false;
         btn.textContent = 'もう一度読み取る';
+        window.location.href =
+  'https://script.google.com/macros/s/AKfycbx4uVhsc9KECIHQm9WFeq0A5DIRBw8TZkZGuHDHe_Izlalejn77WvR9rMv9IaQ5U3iUiQ/exec?jan='
+  + encodeURIComponent(code);
       },
       function() {}
     );
